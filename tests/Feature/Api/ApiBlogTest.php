@@ -227,4 +227,43 @@ class ApiBlogTest extends TestCase
                 'body' => 'This is an automated test comment.',
             ]);
     }
+
+    public function test_draft_posts_are_hidden_from_public_listing(): void
+    {
+        $user = User::factory()->create();
+        $category = $this->createCategory();
+
+        Post::create([
+            'user_id' => $user->id,
+            'category_id' => $category->id,
+            'title' => 'Private Draft Post',
+            'slug' => 'private-draft-post',
+            'body' => 'This should not be publicly visible.',
+            'status' => 'draft',
+            'published_at' => null,
+        ]);
+
+        $this->getJson('/api/v1/posts')
+            ->assertOk()
+            ->assertJsonMissing(['title' => 'Private Draft Post']);
+    }
+
+    public function test_draft_posts_cannot_be_viewed_publicly(): void
+    {
+        $user = User::factory()->create();
+        $category = $this->createCategory();
+
+        $post = Post::create([
+            'user_id' => $user->id,
+            'category_id' => $category->id,
+            'title' => 'Another Private Draft',
+            'slug' => 'another-private-draft',
+            'body' => 'This draft must remain private.',
+            'status' => 'draft',
+            'published_at' => null,
+        ]);
+
+        $this->getJson('/api/v1/posts/' . $post->id)
+            ->assertNotFound();
+    }
 }
