@@ -162,4 +162,69 @@ class ApiBlogTest extends TestCase
             ->deleteJson('/api/v1/comments/' . $comment->id)
             ->assertForbidden();
     }
+
+    public function test_posts_can_be_searched(): void
+    {
+        $category = $this->createCategory();
+
+        Post::create([
+            'user_id' => User::factory()->create()->id,
+            'category_id' => $category->id,
+            'title' => 'Laravel for Beginners',
+            'slug' => 'laravel-for-beginners',
+            'body' => 'Learning Laravel framework.',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        $this->getJson('/api/v1/posts?search=Laravel')
+            ->assertOk()
+            ->assertJsonFragment(['title' => 'Laravel for Beginners']);
+    }
+
+    public function test_posts_can_be_filtered_by_category(): void
+    {
+        $category = $this->createCategory();
+
+        Post::create([
+            'user_id' => User::factory()->create()->id,
+            'category_id' => $category->id,
+            'title' => 'Category Test Post',
+            'slug' => 'category-test-post',
+            'body' => 'Testing category filtering.',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        $this->getJson('/api/v1/posts?category=' . $category->slug)
+            ->assertOk()
+            ->assertJsonFragment(['title' => 'Category Test Post']);
+    }
+
+    public function test_authenticated_user_can_add_comment(): void
+    {
+        $user = User::factory()->create();
+        $category = $this->createCategory();
+
+        $post = Post::create([
+            'user_id' => $user->id,
+            'category_id' => $category->id,
+            'title' => 'Comment Test Post',
+            'slug' => 'comment-test-post',
+            'body' => 'Testing comments.',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        $token = $this->createToken($user);
+
+        $this->withToken($token)
+            ->postJson('/api/v1/posts/' . $post->id . '/comments', [
+                'body' => 'This is an automated test comment.',
+            ])
+            ->assertCreated()
+            ->assertJsonFragment([
+                'body' => 'This is an automated test comment.',
+            ]);
+    }
 }
