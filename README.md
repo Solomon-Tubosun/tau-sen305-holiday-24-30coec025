@@ -31,7 +31,7 @@ A full-stack multi-user blogging platform built with Laravel. It provides a web 
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/YOUR_USERNAME/tau-sen305-holiday-24-30coec025.git
+   git clone https://github.com/Solomon-Tubosun/tau-sen305-holiday-24-30coec025.git
    ```
 
 2. Enter the project directory:
@@ -113,4 +113,4 @@ php artisan test
 
 **Matric Number:** 24/30COEC025
 
-**Course:** SEN305
+**Course:** TAU-SEN305
